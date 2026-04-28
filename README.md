@@ -1,50 +1,54 @@
-# Welcome to your Expo app 👋
+# GitHub Issues Viewer
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A sample React Native app built with Expo that displays open and closed GitHub issues for the [zen-browser/desktop](https://github.com/zen-browser/desktop) repository.
 
-## Get started
-
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Getting started
 
 ```bash
-npm run reset-project
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Then open in an iOS simulator, Android emulator, or on device via Expo Go.
 
-## Learn more
+## What it does
 
-To learn more about developing your project with Expo, look at the following resources:
+- **Open Issues tab** — fetches and lists all open issues with a red header
+- **Closed Issues tab** — fetches and lists all closed issues with a green header
+- **Issue detail** — tap any issue to see the full title, author, date, and body; a Safari button in the top-right header opens the issue on GitHub
+- **Pull to refresh** — drag down on either list to re-fetch
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Project structure
 
-## Join the community
+```
+app/
+  _layout.tsx              # Root tab navigator (Open Issues / Closed Issues)
+  index.tsx                # Redirects / → /open-issues
+  open-issues/
+    _layout.tsx            # Stack navigator with red header
+    index.tsx              # Open issues list
+    [id].tsx               # Issue detail screen (dynamic route)
+  closed-issues/
+    _layout.tsx            # Stack navigator with green header
+    index.tsx              # Closed issues list
+    [id].tsx               # Issue detail screen (dynamic route)
 
-Join our community of developers creating universal apps.
+components/
+  issue-detail.tsx         # Shared detail layout used by both [id] screens
+  ui/
+    icon-symbol.tsx        # Cross-platform icon wrapper (SF Symbols on iOS, MaterialIcons elsewhere)
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+contexts/
+  issues.tsx               # Issue and GithubIssue TypeScript interfaces
+
+constants/
+  theme.ts                 # Color theme
+```
+
+## Routing
+
+This app uses [Expo Router](https://expo.github.io/router/) for file-based routing. Each tab owns its own Stack navigator so navigating into an issue detail preserves the tab bar and gives a native back button. The `[id]` filename syntax marks a dynamic route segment — the issue's internal GitHub ID is passed as a URL param along with the other fields needed to render the detail view without a second API call.
+
+## Changing the repository
+
+The GitHub API URL is hardcoded in `app/open-issues/index.tsx` and `app/closed-issues/index.tsx`. Swap `zen-browser/desktop` in both fetch calls to point at any public repository.
